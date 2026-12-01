@@ -61,8 +61,16 @@ main{padding-block:22px 60px}
 .note{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:2.1/1;border:1px solid var(--line);cursor:pointer;background:var(--card)}
 .note svg{position:absolute;inset:0;width:100%;height:100%}
 .note img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.note.miss{opacity:.5;filter:grayscale(1)}
-.note.miss:hover{opacity:.8}
+.note img.cat{object-fit:contain;background:color-mix(in srgb,var(--ink) 6%,var(--card));padding:3px}
+.note.miss{border:1.5px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+.note.miss img.cat{filter:saturate(.75);opacity:.9}
+.note.miss svg{filter:grayscale(1);opacity:.55}
+.note.miss:hover img.cat{filter:none;opacity:1}
+.tag{position:absolute;top:6px;left:6px;background:#000a;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px}
+.big{position:relative;aspect-ratio:2.1/1;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--ink) 6%,var(--card))}
+.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.big svg{position:absolute;inset:0;width:100%;height:100%}
+.credit{font-size:13px;color:var(--mute);margin-top:10px}
 .badge{position:absolute;top:6px;left:6px;background:var(--ok);color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:20px}
 .cap{position:absolute;bottom:0;inset-inline:0;background:linear-gradient(transparent,#000b);color:#fff;font-size:12px;padding:12px 8px 4px}
 .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
@@ -402,7 +410,17 @@ $('zin').onclick=()=>zoomBy(.6);$('zout').onclick=()=>zoomBy(1.6);$('zreset').on
 function popCountry(a2){const el=svg.querySelector(`[data-a2="${a2}"]`);if(!el)return;el.classList.remove('pop');void el.getBBox;requestAnimationFrame(()=>el.classList.add('pop'))}
 
 // ---- Note art (an engraved-style card per denomination) ----
+const IMG={};
+function catImg(cur,den){const m=IMG[cur];return m&&typeof m==='object'?m[String(Number(den))]||null:null}
+function loadCat(cur){
+ if(!cur||IMG[cur]!==undefined)return;IMG[cur]='loading';
+ fetch('notes/'+cur+'.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{IMG[cur]=m&&typeof m==='object'?m:{};if(Object.keys(IMG[cur]).length){renderPanel();if(tab==='album')renderList()}});
+}
 function noteArt(c,den,cur,id){
+ const u=catImg(cur,den);if(u&&String(u).startsWith('data:image/'))return `<img class="cat" alt="" loading="lazy" src="${esc(u)}">`;
+ return artSVG(c,den,cur,id);
+}
+function artSVG(c,den,cur,id){
  const col=ink((cur||'')+den),sym=CUR[cur]?.s||'',big=fmt(den);
  const fs=big.length>7?26:big.length>5?32:40;
  let ros='';for(let i=0;i<18;i++)ros+=`<ellipse cx="0" cy="0" rx="34" ry="11" transform="rotate(${i*10})"/>`;
@@ -426,6 +444,7 @@ function render(){
  $('sCountries').textContent=cs;$('sNotes').textContent=notes.length;
  const pct=total?Math.round(cs/total*1000)/10:0;$('sPct').textContent=pct+'%';$('progBar').style.width=Math.max(pct,cs?1.5:0)+'%';
  paintMap();renderPanel();renderList();
+ [...new Set(notes.filter(n=>!n.img).map(n=>n.cur))].forEach(loadCat);
 }
 function renderPanel(){
  const p=$('countryPanel');
@@ -442,20 +461,30 @@ function renderPanel(){
  p.innerHTML=`<div class="ph"><div><h2><span class="flag">${flag(sel)}</span> ${esc(c.he)}</h2>
   <div class="meta">${esc(info?.n||cur||'מטבע לא ידוע')} ${cur?'('+esc(cur)+')':''} · יש לכם ${owned.size&&dens.length?[...owned].filter(d=>dens.includes(d)).length+' מתוך '+dens.length+' ערכים':mine.length+' שטרות'}</div></div>
   <button class="btn plain" id="addHere">+ הוספת שטר</button></div>
-  <div class="notes">${dens.map(d=>{const m=mine.find(n=>Number(n.den)===d);return m?cardHTML(m):`<div class="note miss" data-den="${d}" title="עוד לא באוסף">${noteArt(c.he,d,cur,sel+d)}</div>`}).join('')}${extra.map(cardHTML).join('')}</div>
+  <div class="notes">${dens.map(d=>{const m=mine.find(n=>Number(n.den)===d);return m?cardHTML(m):`<div class="note miss" data-den="${d}" title="עוד לא באוסף" role="button" tabindex="0">${noteArt(c.he,d,cur,sel+d)}<span class="tag">חסר</span><span class="cap">${esc(fmt(d)+' '+(info?.n||cur))}</span></div>`}).join('')}${extra.map(cardHTML).join('')}</div>
   ${dens.length?'':'<p class="meta">אין לנו קטלוג שטרות למדינה הזאת. אפשר עדיין להוסיף שטרות שלכם.</p>'}
-  <p class="meta" style="margin-top:12px">השטרות האפורים הם הערכים בסדרה הנוכחית שעוד חסרים לכם. לחצו על אחד כדי להוסיף אותו.</p>`;
+  <p class="meta" style="margin-top:12px">השטרות המסומנים "חסר" הם הערכים בסדרה הנוכחית שעוד אין לכם. לחצו על שטר כדי לראות אותו בגדול ולהוסיף אותו.</p>
+  ${IMG[cur]&&typeof IMG[cur]==='object'&&Object.keys(IMG[cur]).length?'<p class="credit">תמונות השטרות: ויקיפדיה. הסדרה בתמונה עשויה להיות שונה מעט מהשטר שבידכם.</p>':''}`;
+ loadCat(cur);
  $('addHere').onclick=()=>openManual({a2:sel});
- p.querySelectorAll('.note.miss').forEach(el=>el.onclick=()=>openManual({a2:sel,den:el.dataset.den}));
+ p.querySelectorAll('.note.miss').forEach(el=>{el.onclick=()=>openPreview(sel,el.dataset.den);el.onkeydown=e=>{if(e.key==='Enter')openPreview(sel,el.dataset.den)}});
  bindCards(p);
 }
 function cardHTML(n){
  const c=BY[n.a2];
  return `<div class="note" data-id="${esc(n.id)}" title="${esc((c?.he||n.a2)+' '+fmt(n.den))}">${n.img?`<img alt="" src="${esc(n.img)}">`:noteArt(c?.he||n.a2,n.den,n.cur,n.id)}<span class="badge">✓</span><span class="cap">${esc(flag(n.a2)+' '+fmt(n.den)+' '+(CUR[n.cur]?.n||n.cur||''))}${n.year?' · '+esc(n.year):''}</span></div>`;
 }
+function openPreview(a2,den){
+ const c=BY[a2]||{he:a2,cur:''},cur=c.cur;
+ openSheet(`<h3>${flag(a2)} ${esc(fmt(den))} ${esc(CUR[cur]?.n||cur)}</h3><div class="big">${noteArt(c.he,den,cur,'p'+a2+den)}</div>
+  <p class="meta">${esc(c.he)} · עוד לא באוסף שלכם${catImg(cur,den)?' · תמונה: ויקיפדיה':''}</p>
+  <div class="acts"><button class="btn gold" id="pAdd">יש לי אותו, הוספה</button><button class="btn plain" id="pShot">צילום השטר שלי</button><button class="btn plain" data-close>סגירה</button></div>`);
+ $('pAdd').onclick=()=>openManual({a2,den});
+ $('pShot').onclick=()=>{pendingForm={a2,den,year:'',desc:''};$('file').click()};
+}
 function bindCards(root){root.querySelectorAll('.note[data-id]').forEach(el=>el.onclick=()=>openNote(el.dataset.id))}
 function emptyHTML(){
- return `<div class="empty">${noteArt('המדינה הראשונה שלכם',100,'ILS','e')}<p>האוסף עוד ריק. צלמו את השטר הראשון, והמפה תתחיל להיצבע.</p></div>`;
+ return `<div class="empty">${artSVG('המדינה הראשונה שלכם',100,'ILS','e')}<p>האוסף עוד ריק. צלמו את השטר הראשון, והמפה תתחיל להיצבע.</p></div>`;
 }
 function renderList(){
  const q=$('q').value.trim().toLowerCase(),cnt=countBy(),L=$('list');
@@ -531,7 +560,7 @@ function finish(f,img){
 function openNote(id){
  const n=notes.find(x=>x.id===id);if(!n)return;const c=BY[n.a2];
  openSheet(`<h3>${flag(n.a2)} ${esc(fmt(n.den))} ${esc(CUR[n.cur]?.n||n.cur)}</h3>
-  ${n.img?`<img class="shot" alt="השטר שצילמתם" src="${esc(n.img)}">`:`<div style="aspect-ratio:2.1/1;position:relative">${noteArt(c?.he||n.a2,n.den,n.cur,'v'+n.id)}</div>`}
+  ${n.img?`<img class="shot" alt="השטר שצילמתם" src="${esc(n.img)}">`:`<div class="big">${noteArt(c?.he||n.a2,n.den,n.cur,'v'+n.id)}</div>`}
   <p><b>${esc(c?.he||n.a2)}</b>${n.year?' · '+esc(n.year):''}</p>${n.desc?`<p class="meta">${esc(n.desc)}</p>`:''}
   <div class="acts"><button class="btn plain" data-close>סגירה</button><button class="btn plain" id="go">למדינה במפה</button><button class="btn plain" id="del" style="color:#c4423a">הסרה מהאוסף</button></div>`);
  $('go').onclick=()=>{closeSheet();selectCountry(n.a2,true)};
