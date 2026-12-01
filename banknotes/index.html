@@ -1,0 +1,582 @@
+<title>אטלס השטרות שלי</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a collector's hobby, proud and tidy
+   IDEA a banknote album: engraved ink, guilloché rosettes, a world that fills in with colour as notes arrive
+   PICTURE the world map, drawn large; countries you own glow in banknote inks
+   COLOUR deep intaglio green ground band, paper white, inks: green, red, blue, violet, amber; gold accent
+   TYPE Frank Ruhl Libre 900 (engraved numerals) + Heebo
+   LAYOUT laptop: title + stats row, map full width, then country panel beside the album; phone: title, map, big photo button, list */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f4,#0b1512);--ink:light-dark(#10201b,#e9f0ec);--mute:light-dark(#5d6d66,#94a69e);
+--band:light-dark(#0f3b2f,#0a231d);--sea:light-dark(#0f3b2f,#081a15);--land:light-dark(#2d5a4c,#1d3a32);--edge:light-dark(#0f3b2f,#081a15);
+--card:light-dark(#ffffff,#13221d);--line:light-dark(#dfe5e1,#24372f);--gold:#e3b23c;--goldInk:#3a2a00;--ok:#1f9d63}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{direction:rtl}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip;margin:0}
+button,select,input{font:inherit;color:inherit}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.hero{background:var(--band);color:#eef5f1;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:18px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px}
+h1{font:900 clamp(32px,5vw,50px)/1.05 "Frank Ruhl Libre",serif;margin:0;letter-spacing:-.01em}
+.sub{margin:6px 0 0;color:#b9cfc5;font-size:15px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat b{display:block;font:900 34px/1 "Frank Ruhl Libre",serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:#b9cfc5}
+.prog{height:6px;border-radius:3px;background:#ffffff22;margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#f4d47a);width:0;transition:width .8s}
+.mapbox{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;background:var(--sea);aspect-ratio:2/1.02;touch-action:none}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cty{fill:var(--land);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .5s}
+.cty:hover{fill:#3f7462}
+.cty.has{stroke:#0008}
+.cty.sel{stroke:var(--gold);stroke-width:2.2}
+.dot{fill:var(--land);stroke:var(--edge);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer}
+.dot.sel{stroke:var(--gold);stroke-width:2.2}
+.dot.has{stroke:#fff;stroke-width:.8}
+.grat{fill:none;stroke:#ffffff10;stroke-width:.5}
+.maptools{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+.maptools button{width:40px;height:40px;border-radius:10px;border:0;background:#0009;color:#fff;font-size:20px;cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:#000c;color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(50%,-130%)}
+.legend{position:absolute;right:12px;bottom:10px;font-size:12px;color:#d6e4dd;background:#0007;padding:5px 9px;border-radius:8px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:0;cursor:pointer;font-weight:700;font-size:16px}
+.btn.gold{background:var(--gold);color:var(--goldInk)}
+.btn.gold:hover{background:#f0c454}
+.btn.ghost{background:#ffffff14;color:#eef5f1;border:1px solid #ffffff2e}
+.btn.plain{background:var(--card);border:1px solid var(--line)}
+.btn:focus-visible,.cty:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn svg{width:20px;height:20px}
+main{padding-block:22px 60px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h2{font:900 30px/1.1 "Frank Ruhl Libre",serif;margin:0}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.meta{color:var(--mute);font-size:14px;margin-top:4px}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.note{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:2.1/1;border:1px solid var(--line);cursor:pointer;background:var(--card)}
+.note svg{position:absolute;inset:0;width:100%;height:100%}
+.note img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.note.miss{opacity:.5;filter:grayscale(1)}
+.note.miss:hover{opacity:.8}
+.badge{position:absolute;top:6px;left:6px;background:var(--ok);color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:20px}
+.cap{position:absolute;bottom:0;inset-inline:0;background:linear-gradient(transparent,#000b);color:#fff;font-size:12px;padding:12px 8px 4px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:500}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;margin-bottom:10px}
+.list{max-height:620px;overflow:auto;margin:0 -6px;padding:0 6px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.row:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.flag{font-size:22px;line-height:1}
+.row small{color:var(--mute);display:block;font-size:13px}
+.cnt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt.z{color:var(--mute);font-weight:400}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.empty svg{width:140px;display:block;margin:0 auto 10px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.sheet{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.sheet[hidden]{display:none}
+.dlg{background:var(--card);color:var(--ink);border-radius:18px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.dlg h3{font:900 26px/1.15 "Frank Ruhl Libre",serif;margin:0 0 8px}
+.shot{width:100%;max-height:280px;object-fit:contain;border-radius:10px;background:#0001;display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.fld label{display:block;font-size:14px;color:var(--mute);margin-bottom:3px}
+.fld select,.fld input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.ai{margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 16%,transparent);font-size:15px}
+.ai b{display:block}
+.spin{width:22px;height:22px;border:3px solid #0002;border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;display:inline-block;vertical-align:middle;margin-left:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.acts{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;margin-top:16px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:30;font-weight:500}
+.fab{display:none}
+@media(max-width:600px){.fab{display:flex;position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:16px;right:16px;justify-content:center;z-index:10;box-shadow:0 6px 20px #0005}main{padding-bottom:100px}.stat b{font-size:28px}.legend{display:none}.grid2{grid-template-columns:minmax(0,1fr)}}
+@keyframes pop{0%{opacity:.2}50%{opacity:1;stroke:var(--gold);stroke-width:3}100%{opacity:1}}
+.cty.pop{animation:pop 1.4s ease}
+@media(prefers-reduced-motion:reduce){.cty.pop{animation:none}.prog i{transition:none}}
+</style>
+
+<header class="hero">
+ <div class="wrap">
+  <div class="top">
+   <div><h1>אטלס השטרות שלי</h1><p class="sub">צלמו שטר, והמפה נצבעת. כל מדינה, כל שטר, במקום אחד.</p></div>
+   <div class="stats">
+    <div class="stat"><b id="sCountries">0</b><span>מדינות באוסף</span></div>
+    <div class="stat"><b id="sNotes">0</b><span>שטרות</span></div>
+    <div class="stat"><b id="sPct">0%</b><span>מהעולם</span></div>
+   </div>
+  </div>
+  <div class="prog"><i id="progBar"></i></div>
+  <div class="mapbox" id="mapbox">
+   <svg id="map" viewBox="0 0 1000 504" preserveAspectRatio="xMidYMid meet" role="img" aria-label="מפת העולם, מדינות באוסף צבועות"></svg>
+   <div class="tip" id="tip" hidden></div>
+   <div class="maptools"><button id="zin" aria-label="הגדל">+</button><button id="zout" aria-label="הקטן">−</button><button id="zreset" aria-label="כל העולם">⟲</button></div>
+   <div class="legend">לחצו על מדינה לראות את השטרות שלה</div>
+  </div>
+  <div class="cta">
+   <button class="btn gold" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>צלמו או העלו שטר</button>
+   <button class="btn ghost" id="manualBtn">הוספה ידנית</button>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="cols">
+  <section class="panel" id="countryPanel" aria-live="polite"></section>
+  <section class="panel">
+   <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tAll" aria-selected="true">כל המדינות</button>
+    <button class="tab" role="tab" id="tMine" aria-selected="false">האוסף שלי</button>
+    <button class="tab" role="tab" id="tAlbum" aria-selected="false">אלבום</button>
+   </div>
+   <input class="search" id="q" type="search" placeholder="חיפוש מדינה או מטבע…" autocomplete="off">
+   <div class="list" id="list"></div>
+  </section>
+ </div>
+</main>
+
+<button class="btn gold fab" id="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>צלמו שטר</button>
+<input type="file" id="file" accept="image/*" hidden>
+
+<div class="sheet" id="sheet" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+// ---- Banknote catalogue: code|Hebrew name|symbol|current denominations ----
+const CUR_RAW=`AED|דירהם|د.إ|5,10,20,50,100,200,500,1000
+AFN|אפגני|؋|10,20,50,100,500,1000
+ALL|לק|L|200,500,1000,2000,5000,10000
+AMD|דראם|֏|1000,2000,5000,10000,20000,50000,100000
+AOA|קוואנזה|Kz|200,500,1000,2000,5000
+ARS|פסו ארגנטינאי|$|100,200,500,1000,2000,10000,20000
+AUD|דולר אוסטרלי|$|5,10,20,50,100
+AWG|פלורין|ƒ|10,25,50,100,200
+AZN|מנאט|₼|1,5,10,20,50,100,200
+BAM|מארק|KM|10,20,50,100,200
+BBD|דולר ברבדוסי|$|2,5,10,20,50,100
+BDT|טאקה|৳|2,5,10,20,50,100,200,500,1000
+BHD|דינר בחרייני|BD|0.5,1,5,10,20
+BIF|פרנק בורונדי|FBu|500,1000,2000,5000,10000,20000
+BMD|דולר ברמודי|$|2,5,10,20,50,100
+BND|דולר ברוניי|$|1,5,10,50,100,500,1000
+BOB|בוליביאנו|Bs|10,20,50,100,200
+BRL|ריאל|R$|2,5,10,20,50,100,200
+BSD|דולר בהאמי|$|1,3,5,10,20,50,100
+BTN|נגולטרום|Nu|1,5,10,20,50,100,500,1000
+BWP|פולה|P|10,20,50,100,200
+BYN|רובל בלארוסי|Br|5,10,20,50,100,200
+BZD|דולר בליזי|$|2,5,10,20,50,100
+CAD|דולר קנדי|$|5,10,20,50,100
+CDF|פרנק קונגולזי|FC|50,100,200,500,1000,5000,10000,20000
+CHF|פרנק שווייצרי|Fr|10,20,50,100,200,1000
+CLP|פסו צ'ילאני|$|1000,2000,5000,10000,20000
+CNY|יואן|¥|1,5,10,20,50,100
+COP|פסו קולומביאני|$|2000,5000,10000,20000,50000,100000
+CRC|קולון|₡|1000,2000,5000,10000,20000,50000
+CUP|פסו קובני|$|1,3,5,10,20,50,100,200,500,1000
+CVE|אסקודו|$|200,500,1000,2000,5000
+CZK|קורונה צ'כית|Kč|100,200,500,1000,2000,5000
+DJF|פרנק ג'יבוטי|Fdj|1000,2000,5000,10000
+DKK|קורונה דנית|kr|50,100,200,500,1000
+DOP|פסו דומיניקני|$|50,100,200,500,1000,2000
+DZD|דינר אלג'ירי|DA|500,1000,2000
+EGP|לירה מצרית|E£|1,5,10,20,50,100,200
+ERN|נאקפה|Nfk|1,5,10,20,50,100
+ETB|ביר|Br|10,50,100,200
+EUR|אירו|€|5,10,20,50,100,200
+FJD|דולר פיג'י|$|5,10,20,50,100
+FKP|לירה פוקלנדית|£|5,10,20,50
+GBP|לירה שטרלינג|£|5,10,20,50
+GEL|לארי|₾|5,10,20,50,100,200
+GHS|סדי|₵|1,2,5,10,20,50,100,200
+GIP|לירה גיברלטרית|£|5,10,20,50,100
+GMD|דלסי|D|5,10,20,25,50,100,200
+GNF|פרנק גינאי|FG|500,1000,2000,5000,10000,20000
+GTQ|קצאל|Q|1,5,10,20,50,100,200
+GYD|דולר גיאני|$|20,100,500,1000,5000
+HKD|דולר הונג קונגי|$|10,20,50,100,500,1000
+HNL|למפירה|L|1,2,5,10,20,50,100,200,500
+HTG|גורד|G|10,25,50,100,250,500,1000
+HUF|פורינט|Ft|500,1000,2000,5000,10000,20000
+IDR|רופיה אינדונזית|Rp|1000,2000,5000,10000,20000,50000,100000
+ILS|שקל חדש|₪|20,50,100,200
+INR|רופי הודי|₹|10,20,50,100,200,500
+IQD|דינר עיראקי|ID|250,500,1000,5000,10000,25000,50000
+IRR|ריאל איראני|﷼|10000,20000,50000,100000,500000,1000000
+ISK|קרונה איסלנדית|kr|500,1000,2000,5000,10000
+JMD|דולר ג'מייקני|$|50,100,500,1000,2000,5000
+JOD|דינר ירדני|JD|1,5,10,20,50
+JPY|ין|¥|1000,2000,5000,10000
+KES|שילינג קנייתי|KSh|50,100,200,500,1000
+KGS|סום קירגיזי|с|20,50,100,200,500,1000,2000,5000
+KHR|ריאל קמבודי|៛|100,500,1000,2000,5000,10000,20000,50000,100000
+KMF|פרנק קומורי|CF|500,1000,2000,5000,10000
+KPW|וון צפון קוריאני|₩|5,10,50,100,200,500,1000,2000,5000
+KRW|וון|₩|1000,5000,10000,50000
+KWD|דינר כוויתי|KD|0.25,0.5,1,5,10,20
+KYD|דולר איי קיימן|$|1,5,10,25,50,100
+KZT|טנגה|₸|200,500,1000,2000,5000,10000,20000
+LAK|קיפ|₭|500,1000,2000,5000,10000,20000,50000,100000
+LBP|לירה לבנונית|ل.ل|1000,5000,10000,20000,50000,100000
+LKR|רופי סרי לנקי|Rs|20,50,100,500,1000,5000
+LRD|דולר ליברי|$|5,10,20,50,100,500
+LSL|לוטי|L|10,20,50,100,200
+LYD|דינר לובי|LD|1,5,10,20,50
+MAD|דירהם מרוקאי|DH|20,50,100,200
+MDL|לאו מולדבי|L|1,5,10,20,50,100,200,500,1000
+MGA|אריארי|Ar|100,200,500,1000,2000,5000,10000,20000
+MKD|דנאר|ден|10,50,100,200,500,1000,2000,5000
+MMK|קיאט|K|50,100,200,500,1000,5000,10000,20000
+MNT|טוגרוג|₮|1,5,10,20,50,100,500,1000,5000,10000,20000
+MOP|פטקה|MOP$|10,20,50,100,500,1000
+MRU|אוגיה|UM|50,100,200,500,1000
+MUR|רופי מאוריציאני|Rs|25,50,100,200,500,1000,2000
+MVR|רופיה מלדיבית|Rf|5,10,20,50,100,500,1000
+MWK|קוואצ'ה מלאווית|MK|20,50,100,200,500,1000,2000,5000
+MXN|פסו מקסיקני|$|20,50,100,200,500,1000
+MYR|רינגיט|RM|1,5,10,20,50,100
+MZN|מטיקל|MT|20,50,100,200,500,1000
+NAD|דולר נמיבי|$|10,20,30,50,100,200
+NGN|נאירה|₦|5,10,20,50,100,200,500,1000
+NIO|קורדובה|C$|10,20,50,100,200,500,1000
+NOK|קרונה נורווגית|kr|50,100,200,500,1000
+NPR|רופי נפאלי|Rs|5,10,20,50,100,500,1000
+NZD|דולר ניו זילנדי|$|5,10,20,50,100
+OMR|ריאל עומאני|RO|0.1,0.5,1,5,10,20,50
+PAB|בלבואה (דולר)|$|1,2,5,10,20,50,100
+PEN|סול|S/|10,20,50,100,200
+PGK|קינה|K|2,5,10,20,50,100
+PHP|פסו פיליפיני|₱|20,50,100,200,500,1000
+PKR|רופי פקיסטני|Rs|10,20,50,100,500,1000,5000
+PLN|זלוטי|zł|10,20,50,100,200,500
+PYG|גוארני|₲|2000,5000,10000,20000,50000,100000
+QAR|ריאל קטרי|QR|1,5,10,50,100,200,500
+RON|לאו רומני|lei|1,5,10,50,100,200,500
+RSD|דינר סרבי|дин|10,20,50,100,200,500,1000,2000,5000
+RUB|רובל|₽|5,10,50,100,200,500,1000,2000,5000
+RWF|פרנק רואנדי|FRw|500,1000,2000,5000
+SAR|ריאל סעודי|SR|5,10,50,100,200,500
+SBD|דולר איי שלמה|$|5,10,20,50,100
+SCR|רופי סיישלי|Rs|25,50,100,500
+SDG|לירה סודנית|£|5,10,20,50,100,200,500,1000
+SEK|קרונה שוודית|kr|20,50,100,200,500,1000
+SGD|דולר סינגפורי|$|2,5,10,50,100,1000,10000
+SHP|לירה סנט הלנה|£|5,10,20
+SLE|ליאון|Le|1,2,5,10,20
+SOS|שילינג סומלי|Sh|1000
+SRD|דולר סורינאמי|$|5,10,20,50,100,200,500
+SSP|לירה דרום סודנית|£|1,5,10,20,50,100,500,1000
+STN|דוברה|Db|5,10,20,50,100,200
+SYP|לירה סורית|£|50,100,200,500,1000,2000,5000
+SZL|לילנגני|E|10,20,50,100,200
+THB|באט|฿|20,50,100,500,1000
+TJS|סומוני|SM|1,3,5,10,20,50,100,200,500
+TMT|מנאט טורקמני|m|1,5,10,20,50,100
+TND|דינר תוניסאי|DT|10,20,50
+TOP|פאנגה|T$|2,5,10,20,50,100
+TRY|לירה טורקית|₺|5,10,20,50,100,200
+TTD|דולר טרינידדי|$|1,5,10,20,50,100
+TWD|דולר טייוואני|NT$|100,200,500,1000,2000
+TZS|שילינג טנזני|TSh|500,1000,2000,5000,10000
+UAH|הריבניה|₴|1,2,5,10,20,50,100,200,500,1000
+UGX|שילינג אוגנדי|USh|1000,2000,5000,10000,20000,50000
+USD|דולר אמריקאי|$|1,2,5,10,20,50,100
+UYU|פסו אורוגוואי|$|20,50,100,200,500,1000,2000
+UZS|סום אוזבקי|soʻm|2000,5000,10000,20000,50000,100000,200000
+VES|בוליבר|Bs|10,20,50,100,200,500
+VND|דונג|₫|1000,2000,5000,10000,20000,50000,100000,200000,500000
+VUV|ואטו|VT|200,500,1000,2000,5000,10000
+WST|טאלה|T|5,10,20,50,100
+XAF|פרנק CFA מרכז אפריקה|FCFA|500,1000,2000,5000,10000
+XCD|דולר מזרח קריבי|$|5,10,20,50,100
+XCG|גולדן קריבי|Cg|10,20,50,100,200
+XOF|פרנק CFA מערב אפריקה|CFA|500,1000,2000,5000,10000
+XPF|פרנק CFP|₣|500,1000,5000,10000
+YER|ריאל תימני|﷼|50,100,200,250,500,1000
+ZAR|ראנד|R|10,20,50,100,200
+ZMW|קוואצ'ה זמבית|K|2,5,10,20,50,100,500
+ZWG|זהב זימבבואה|ZiG|1,2,5,10,20,50,100,200`;
+const CUR={};CUR_RAW.split('\n').forEach(l=>{const[c,n,s,d]=l.split('|');CUR[c]={n,s,d:d.split(',').map(Number)}});
+const INKS=['#1f8a5b','#c4423a','#2b6fd6','#8a4bc4','#d48a12','#159a8c','#b03a7a','#5a7d1f','#3a52b8','#c46a2b'];
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const ink=s=>INKS[hash(s)%INKS.length];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const flag=a2=>a2.replace(/./g,c=>String.fromCodePoint(127397+c.charCodeAt(0)));
+const fmt=n=>Number(n).toLocaleString('he-IL');
+const $=id=>document.getElementById(id);
+
+// ---- State ----
+let W={paths:{},list:[]},BY={},notes=[],sel=null,tab='all',store=null,sample=null;
+const LKEY='bn-atlas-notes';
+
+// ---- Storage: db per person, falling back to this browser ----
+const local={
+ load(){try{return JSON.parse(localStorage.getItem(LKEY)||'[]')}catch(e){return[]}},
+ save(){try{localStorage.setItem(LKEY,JSON.stringify(notes))}catch(e){toast('לא ניתן לשמור בדפדפן הזה')}}
+};
+async function initStore(){
+ notes=local.load();render();
+ const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')].map(p=>Promise.resolve(p).catch(()=>null)));
+ if(!db||!user)return;
+ try{
+  const id=await user.id();if(!id)return;
+  const col=db.collection('data/users/'+id);
+  store={
+   add:n=>col.doc(n.id).set(n),
+   del:nid=>col.doc(nid).delete()
+  };
+  const timer=setTimeout(()=>{},10000);
+  col.onSnapshot(snap=>{clearTimeout(timer);
+   const rows=(snap.docs||snap).map(d=>d.data?d.data():d);
+   const ids=new Set(rows.map(r=>r.id));
+   const pending=local.load().filter(n=>!ids.has(n.id));
+   pending.forEach(n=>col.doc(n.id).set(n).catch(()=>{}));
+   notes=rows.concat(pending);local.save();render();
+  },()=>{clearTimeout(timer)});
+ }catch(e){store=null}
+}
+async function saveNote(n){
+ notes.push(n);local.save();render();popCountry(n.a2);
+ if(store)try{await store.add(n)}catch(e){toast('נשמר במכשיר; הסנכרון ייכשל כרגע')}
+}
+async function delNote(nid){
+ notes=notes.filter(n=>n.id!==nid);local.save();render();
+ if(store)try{await store.del(nid)}catch(e){}
+}
+
+// ---- Map ----
+const svg=$('map');let vb=[0,0,1000,504];
+function drawMap(){
+ let g='<g id="world">';
+  for(const[a2,p]of Object.entries(W.paths)){
+  g+=`<path class="cty" data-a2="${a2}" d="${p.d}" tabindex="-1"></path>`;
+ }
+ for(const[a2,p]of Object.entries(W.paths)){ if(p.s)g+=`<circle class="dot" data-a2="${a2}" cx="${p.c[0]}" cy="${p.c[1]}" r="3.2"></circle>`; }
+ svg.innerHTML=g+'</g>';
+}
+function paintMap(){
+ const cnt=countBy();
+ svg.querySelectorAll('[data-a2]').forEach(el=>{
+  const a2=el.dataset.a2,n=cnt[a2]||0,c=BY[a2];
+  el.classList.toggle('has',n>0);el.classList.toggle('sel',a2===sel);
+  el.style.fill=n?mix(ink(a2),Math.min(1,.55+n*.12)):'';
+ });
+}
+function mix(hex,a){return `color-mix(in srgb, ${hex} ${Math.round(a*100)}%, #f4d47a)`}
+function setVB(v,anim){
+ const from=vb.slice(),to=v.slice();const t0=performance.now(),D=anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches?450:0;
+ const step=t=>{const k=D?Math.min(1,(t-t0)/D):1,e=1-(1-k)**3;vb=from.map((f,i)=>f+(to[i]-f)*e);svg.setAttribute('viewBox',vb.join(' '));sizeDots();if(k<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+function sizeDots(){const r=Math.max(.6,3.2*vb[2]/1000);svg.querySelectorAll('.dot').forEach(d=>d.setAttribute('r',r.toFixed(2)))}
+function zoomTo(a2){
+ const el=svg.querySelector(`.cty[data-a2="${a2}"]`);if(!el){return}
+ const b=el.getBBox();let w=Math.max(b.width*2.4,170),h=w/1000*504;if(h<b.height*1.8){h=b.height*1.8;w=h*1000/504}
+ setVB([b.x+b.width/2-w/2,b.y+b.height/2-h/2,w,h],true);
+}
+function zoomBy(f){const cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2,w=Math.min(1000,Math.max(40,vb[2]*f)),h=w*.504;setVB([cx-w/2,cy-h/2,w,h],true)}
+$('zin').onclick=()=>zoomBy(.6);$('zout').onclick=()=>zoomBy(1.6);$('zreset').onclick=()=>setVB([0,0,1000,504],true);
+// pan by drag
+{let drag=null,moved=false;
+ svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,v:vb.slice()};moved=false});
+ window.addEventListener('pointermove',e=>{
+  if(drag){const r=svg.getBoundingClientRect(),s=drag.v[2]/r.width,dx=(e.clientX-drag.x),dy=(e.clientY-drag.y);
+   if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+   if(moved){vb=[drag.v[0]-dx*s,drag.v[1]-dy*s,drag.v[2],drag.v[3]];svg.setAttribute('viewBox',vb.join(' '))}}
+ });
+ window.addEventListener('pointerup',e=>{
+  if(drag&&!moved){const t=e.target.closest?.('[data-a2]');if(t)selectCountry(t.dataset.a2,true)}
+  drag=null;
+ });
+ svg.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.25:.8)},{passive:false});
+ const tip=$('tip'),box=$('mapbox');
+ svg.addEventListener('pointerover',e=>{const t=e.target.closest('[data-a2]');if(!t||e.pointerType==='touch')return;const c=BY[t.dataset.a2];const n=countBy()[t.dataset.a2]||0;tip.textContent=(c?c.he:t.dataset.a2)+(n?` · ${n} שטרות`:'');tip.hidden=false});
+ svg.addEventListener('pointermove',e=>{if(tip.hidden)return;const r=box.getBoundingClientRect();tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.transform='translate(-50%,-130%)'});
+ svg.addEventListener('pointerout',()=>tip.hidden=true);
+}
+function popCountry(a2){const el=svg.querySelector(`[data-a2="${a2}"]`);if(!el)return;el.classList.remove('pop');void el.getBBox;requestAnimationFrame(()=>el.classList.add('pop'))}
+
+// ---- Note art (an engraved-style card per denomination) ----
+function noteArt(c,den,cur,id){
+ const col=ink((cur||'')+den),sym=CUR[cur]?.s||'',big=fmt(den);
+ const fs=big.length>7?26:big.length>5?32:40;
+ let ros='';for(let i=0;i<18;i++)ros+=`<ellipse cx="0" cy="0" rx="34" ry="11" transform="rotate(${i*10})"/>`;
+ let lines='';for(let i=0;i<14;i++)lines+=`<path d="M0 ${10+i*7} Q 52 ${i*7} 105 ${10+i*7} T 210 ${10+i*7}"/>`;
+ return `<svg viewBox="0 0 210 100" direction="ltr" style="direction:ltr" aria-hidden="true"><defs><linearGradient id="g${id}" x1="0" x2="1"><stop offset="0" stop-color="${col}" stop-opacity=".16"/><stop offset="1" stop-color="${col}" stop-opacity=".38"/></linearGradient></defs>
+ <rect width="210" height="100" fill="#fbfaf4"/><rect width="210" height="100" fill="url(#g${id})"/>
+ <g fill="none" stroke="${col}" stroke-opacity=".22" stroke-width=".6">${lines}</g>
+ <rect x="5" y="5" width="200" height="90" rx="4" fill="none" stroke="${col}" stroke-width="1.6"/>
+ <rect x="9" y="9" width="192" height="82" rx="3" fill="none" stroke="${col}" stroke-width=".5"/>
+ <g transform="translate(52 52)" fill="none" stroke="${col}" stroke-width=".7" stroke-opacity=".8">${ros}<circle r="13" fill="${col}" fill-opacity=".15"/></g>
+ <text x="196" y="44" text-anchor="end" font-family="Frank Ruhl Libre,serif" font-weight="900" font-size="${fs}" fill="${col}" direction="ltr">${esc(big)}</text>
+ <text x="196" y="62" text-anchor="end" font-family="Heebo,sans-serif" font-size="11" font-weight="700" fill="#2a2a2a">${esc(CUR[cur]?.n||cur)}</text>
+ <text x="196" y="84" text-anchor="end" font-family="Heebo,sans-serif" font-size="10" fill="#555">${esc(c)}</text>
+ <text x="52" y="57" text-anchor="middle" font-family="Frank Ruhl Libre,serif" font-weight="900" font-size="15" fill="${col}">${esc(sym)}</text></svg>`;
+}
+
+// ---- Rendering ----
+function countBy(){const m={};notes.forEach(n=>m[n.a2]=(m[n.a2]||0)+1);return m}
+function render(){
+ const cnt=countBy(),cs=Object.keys(cnt).length,total=W.list.length||195;
+ $('sCountries').textContent=cs;$('sNotes').textContent=notes.length;
+ const pct=total?Math.round(cs/total*1000)/10:0;$('sPct').textContent=pct+'%';$('progBar').style.width=Math.max(pct,cs?1.5:0)+'%';
+ paintMap();renderPanel();renderList();
+}
+function renderPanel(){
+ const p=$('countryPanel');
+ if(!sel){
+  const top=Object.entries(countBy()).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  p.innerHTML=`<div class="ph"><div><h2>בחרו מדינה</h2><div class="meta">לחצו על המפה או ברשימה כדי לראות את כל השטרות של המדינה ומה כבר יש לכם.</div></div></div>`+
+  (notes.length?`<div class="album">${notes.slice(-6).reverse().map(cardHTML).join('')}</div>`:emptyHTML());
+  bindCards(p);return;
+ }
+ const c=BY[sel]||{he:sel,cur:''},cur=c.cur,info=CUR[cur],mine=notes.filter(n=>n.a2===sel);
+ const owned=new Set(mine.map(n=>Number(n.den)));
+ const dens=info?info.d:[];
+ const extra=mine.filter(n=>!dens.includes(Number(n.den)));
+ p.innerHTML=`<div class="ph"><div><h2><span class="flag">${flag(sel)}</span> ${esc(c.he)}</h2>
+  <div class="meta">${esc(info?.n||cur||'מטבע לא ידוע')} ${cur?'('+esc(cur)+')':''} · יש לכם ${owned.size&&dens.length?[...owned].filter(d=>dens.includes(d)).length+' מתוך '+dens.length+' ערכים':mine.length+' שטרות'}</div></div>
+  <button class="btn plain" id="addHere">+ הוספת שטר</button></div>
+  <div class="notes">${dens.map(d=>{const m=mine.find(n=>Number(n.den)===d);return m?cardHTML(m):`<div class="note miss" data-den="${d}" title="עוד לא באוסף">${noteArt(c.he,d,cur,sel+d)}</div>`}).join('')}${extra.map(cardHTML).join('')}</div>
+  ${dens.length?'':'<p class="meta">אין לנו קטלוג שטרות למדינה הזאת. אפשר עדיין להוסיף שטרות שלכם.</p>'}
+  <p class="meta" style="margin-top:12px">השטרות האפורים הם הערכים בסדרה הנוכחית שעוד חסרים לכם. לחצו על אחד כדי להוסיף אותו.</p>`;
+ $('addHere').onclick=()=>openManual({a2:sel});
+ p.querySelectorAll('.note.miss').forEach(el=>el.onclick=()=>openManual({a2:sel,den:el.dataset.den}));
+ bindCards(p);
+}
+function cardHTML(n){
+ const c=BY[n.a2];
+ return `<div class="note" data-id="${esc(n.id)}" title="${esc((c?.he||n.a2)+' '+fmt(n.den))}">${n.img?`<img alt="" src="${esc(n.img)}">`:noteArt(c?.he||n.a2,n.den,n.cur,n.id)}<span class="badge">✓</span><span class="cap">${esc(flag(n.a2)+' '+fmt(n.den)+' '+(CUR[n.cur]?.n||n.cur||''))}${n.year?' · '+esc(n.year):''}</span></div>`;
+}
+function bindCards(root){root.querySelectorAll('.note[data-id]').forEach(el=>el.onclick=()=>openNote(el.dataset.id))}
+function emptyHTML(){
+ return `<div class="empty">${noteArt('המדינה הראשונה שלכם',100,'ILS','e')}<p>האוסף עוד ריק. צלמו את השטר הראשון, והמפה תתחיל להיצבע.</p></div>`;
+}
+function renderList(){
+ const q=$('q').value.trim().toLowerCase(),cnt=countBy(),L=$('list');
+ if(tab==='album'){
+  $('q').hidden=true;
+  L.innerHTML=notes.length?`<div class="album">${notes.slice().reverse().map(cardHTML).join('')}</div>`:emptyHTML();bindCards(L);return;
+ }
+ $('q').hidden=false;
+ let rows=W.list.filter(c=>!q||c.he.includes(q)||c.en.toLowerCase().includes(q)||c.cur.toLowerCase().includes(q)||(CUR[c.cur]?.n||'').includes(q));
+ if(tab==='mine')rows=rows.filter(c=>cnt[c.a2]);
+ rows.sort((a,b)=>(cnt[b.a2]||0)-(cnt[a.a2]||0)||a.he.localeCompare(b.he,'he'));
+ L.innerHTML=rows.length?rows.map(c=>{const n=cnt[c.a2]||0,tot=CUR[c.cur]?.d.length||0;
+  return `<div class="row" data-a2="${c.a2}" role="button" tabindex="0"><span class="flag">${flag(c.a2)}</span><div><b>${esc(c.he)}</b><small>${esc(CUR[c.cur]?.n||c.cur||'')}${tot?` · ${tot} ערכים בסדרה`:''}</small></div><span class="cnt ${n?'':'z'}">${n?n+' ✓':'—'}</span></div>`}).join('')
+  :`<div class="empty">${tab==='mine'?'עוד אין מדינות באוסף.':'לא נמצאה מדינה.'}</div>`;
+ L.querySelectorAll('.row').forEach(r=>{r.onclick=()=>selectCountry(r.dataset.a2,true);r.onkeydown=e=>{if(e.key==='Enter')selectCountry(r.dataset.a2,true)}});
+}
+function selectCountry(a2,zoom){
+ sel=a2;paintMap();renderPanel();if(zoom)zoomTo(a2);
+ if(matchMedia('(max-width:860px)').matches)$('countryPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function setTab(t){tab=t;['all','mine','album'].forEach(k=>$('t'+k[0].toUpperCase()+k.slice(1)).setAttribute('aria-selected',k===t));renderList()}
+$('tAll').onclick=()=>setTab('all');$('tMine').onclick=()=>setTab('mine');$('tAlbum').onclick=()=>setTab('album');
+$('q').oninput=renderList;
+
+// ---- Dialogs ----
+const sheet=$('sheet'),dlg=$('dlg');
+function openSheet(html){dlg.innerHTML=html;sheet.hidden=false;dlg.querySelector('[data-close]')?.addEventListener('click',closeSheet)}
+function closeSheet(){sheet.hidden=true;dlg.innerHTML=''}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+
+function countryOptions(a2){
+ return '<option value="">בחרו מדינה…</option>'+W.list.slice().sort((a,b)=>a.he.localeCompare(b.he,'he')).map(c=>`<option value="${c.a2}"${c.a2===a2?' selected':''}>${esc(c.he)}</option>`).join('');
+}
+function denOptions(a2,den){
+ const d=CUR[BY[a2]?.cur]?.d||[];const v=den!=null&&den!==''?Number(den):null;
+ const all=v!=null&&!d.includes(v)?d.concat([v]):d;
+ return all.map(x=>`<option value="${x}"${x===v?' selected':''}>${fmt(x)}</option>`).join('')+`<option value="other">ערך אחר…</option>`;
+}
+function formHTML(o){
+ return `<div class="grid2">
+  <div class="fld"><label for="fC">מדינה</label><select id="fC">${countryOptions(o.a2)}</select></div>
+  <div class="fld"><label for="fD">ערך השטר</label><select id="fD">${o.a2?denOptions(o.a2,o.den):'<option value="other">ערך אחר…</option>'}</select></div>
+  <div class="fld" id="fOW" hidden><label for="fO">ערך אחר</label><input id="fO" inputmode="decimal" value="${esc(o.den??'')}"></div>
+  <div class="fld"><label for="fY">שנה (לא חובה)</label><input id="fY" inputmode="numeric" value="${esc(o.year||'')}" placeholder="למשל 2017"></div>
+  <div class="fld" style="grid-column:1/-1"><label for="fN">הערה (לא חובה)</label><input id="fN" value="${esc(o.desc||'')}" placeholder="מי מופיע על השטר, מאיפה קיבלתי אותו…"></div>
+ </div>`;
+}
+function bindForm(){
+ const fC=$('fC'),fD=$('fD'),sync=()=>{$('fOW').hidden=fD.value!=='other'};
+ fC.onchange=()=>{fD.innerHTML=denOptions(fC.value);sync()};fD.onchange=sync;sync();
+}
+function readForm(){
+ const a2=$('fC').value;let den=$('fD').value==='other'?$('fO').value:$('fD').value;den=Number(String(den).replace(/[^\d.]/g,''));
+ if(!a2){toast('בחרו מדינה');return null}if(!den){toast('הזינו את ערך השטר');return null}
+ return{a2,den,cur:BY[a2]?.cur||'',year:$('fY').value.trim().slice(0,12),desc:$('fN').value.trim().slice(0,200)};
+}
+function openManual(o){
+ openSheet(`<h3>הוספת שטר</h3><p class="meta">בחרו את המדינה ואת הערך. אפשר גם לצרף תמונה.</p>${formHTML(o)}
+  <div class="acts"><button class="btn gold" id="ok">שמירה באוסף</button><button class="btn plain" id="ph">צירוף תמונה</button><button class="btn plain" data-close>ביטול</button></div>`);
+ bindForm();
+ $('ok').onclick=()=>{const f=readForm();if(!f)return;finish(f,null)};
+ $('ph').onclick=()=>{pendingForm=readFormSoft();$('file').click()};
+}
+let pendingForm=null;
+function readFormSoft(){return{a2:$('fC').value,den:$('fD').value==='other'?$('fO').value:$('fD').value,year:$('fY').value,desc:$('fN').value}}
+function finish(f,img){
+ const n={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...f,img:img||'',at:Date.now()};
+ saveNote(n);closeSheet();sel=n.a2;render();zoomTo(n.a2);
+ toast(`${BY[n.a2]?.he||n.a2} נוסף לאוסף ✓`);
+}
+function openNote(id){
+ const n=notes.find(x=>x.id===id);if(!n)return;const c=BY[n.a2];
+ openSheet(`<h3>${flag(n.a2)} ${esc(fmt(n.den))} ${esc(CUR[n.cur]?.n||n.cur)}</h3>
+  ${n.img?`<img class="shot" alt="השטר שצילמתם" src="${esc(n.img)}">`:`<div style="aspect-ratio:2.1/1;position:relative">${noteArt(c?.he||n.a2,n.den,n.cur,'v'+n.id)}</div>`}
+  <p><b>${esc(c?.he||n.a2)}</b>${n.year?' · '+esc(n.year):''}</p>${n.desc?`<p class="meta">${esc(n.desc)}</p>`:''}
+  <div class="acts"><button class="btn plain" data-close>סגירה</button><button class="btn plain" id="go">למדינה במפה</button><button class="btn plain" id="del" style="color:#c4423a">הסרה מהאוסף</button></div>`);
+ $('go').onclick=()=>{closeSheet();selectCountry(n.a2,true)};
+ $('del').onclick=()=>{const b=$('del');if(b.dataset.c){delNote(id);closeSheet();toast('השטר הוסר')}else{b.dataset.c=1;b.textContent='לחצו שוב לאישור'}};
+}
+
+// ---- Photo → identify with Claude ----
+$('addBtn').onclick=$('fab').onclick=()=>{pendingForm=null;$('file').click()};
+$('manualBtn').onclick=()=>openManual({a2:sel||''});
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}
+function shrink(im,max,q){const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return{url:c.toDataURL('image/jpeg',q),blob:new Promise(r=>c.toBlob(r,'image/jpeg',q))}}
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ let im;try{im=await loadImg(file)}catch(err){toast('לא הצלחנו לפתוח את התמונה');return}
+ const thumb=shrink(im,480,.72).url,big=shrink(im,1280,.85);
+ if(pendingForm){const pf=pendingForm;pendingForm=null;showConfirm(thumb,{...pf},null);return}
+ showConfirm(thumb,{a2:sel||''},'loading');
+ const s=sample||await Promise.resolve(window.claude?.use?.('sample')).catch(()=>null);sample=s;
+ if(!s){showConfirm(thumb,{a2:sel||''},'none');return}
+ try{
+  const lim=await s.limits().catch(()=>null);
+  if(!lim?.images){showConfirm(thumb,{a2:sel||''},'none');return}
+  const blob=await big.blob;
+  const r=await s.json(`You are an expert banknote (numismatics) identifier. Look at the photo and identify the banknote.
+Reply with ONLY a JSON object: {"is_banknote":true|false,"country_iso2":"two-letter ISO 3166 code of the issuing country, or null if a multi-country currency such as the euro or CFA franc and the country can't be told","currency_code":"ISO 4217 code","denomination":number,"year":"year or series if visible, else empty","confidence":0-1,"description_he":"one short sentence in Hebrew: who or what appears on the note"}`,{images:[blob],modelTier:'default'});
+  if(!r||r.is_banknote===false){showConfirm(thumb,{a2:sel||''},'notnote');return}
+  let a2=(r.country_iso2||'').toUpperCase();
+  if(!BY[a2]){a2=''; if(r.currency_code&&sel&&BY[sel]?.cur===r.currency_code)a2=sel}
+  showConfirm(thumb,{a2,den:r.denomination,year:r.year,desc:r.description_he},'done',r);
+ }catch(err){showConfirm(thumb,{a2:sel||''},err?.code==='not_granted'?'none':'err')}
+};
+function showConfirm(img,o,state,r){
+ const msg={loading:`<div class="ai"><span class="spin"></span> Claude מזהה את השטר…</div>`,
+  none:`<div class="ai"><b>זיהוי אוטומטי לא זמין כאן</b>בחרו את המדינה והערך בעצמכם.</div>`,
+  notnote:`<div class="ai"><b>זה לא נראה כמו שטר</b>אפשר לנסות תמונה חדה יותר, או למלא ידנית.</div>`,
+  err:`<div class="ai"><b>הזיהוי נכשל הפעם</b>מלאו ידנית או נסו שוב בעוד רגע.</div>`,
+  done:r?`<div class="ai"><b>${o.a2?`${flag(o.a2)} ${esc(BY[o.a2].he)} · ${esc(fmt(o.den))} ${esc(CUR[BY[o.a2].cur]?.n||r.currency_code||'')}`:`${esc(fmt(o.den))} ${esc(r.currency_code||'')}: בחרו את המדינה`}</b>${esc(o.desc||'')}${r.confidence<.6?' · כדאי לוודא':''}</div>`:''}[state]||'';
+ openSheet(`<h3>${state==='loading'?'מזהה…':'שטר חדש'}</h3><img class="shot" alt="השטר שצילמתם" src="${img}">${msg}
+  ${state==='loading'?'':formHTML(o)+`<div class="acts"><button class="btn gold" id="ok">שמירה באוסף</button><button class="btn plain" data-close>ביטול</button></div>`}`);
+ if(state==='loading')return;
+ bindForm();$('ok').onclick=()=>{const f=readForm();if(f)finish(f,img)};
+}
+
+// ---- Boot ----
+fetch('world.json').then(r=>r.json()).then(d=>{W=d;W.list=W.list.filter(c=>c.a2!=='AQ'&&c.a2!=='BV'&&c.a2!=='UM'&&c.a2!=='HM');W.list.forEach(c=>BY[c.a2]=c);drawMap();render()}).catch(()=>{$('countryPanel').innerHTML='<p class="empty">לא הצלחנו לטעון את המפה. רעננו את הדף.</p>'});
+initStore();
+}
+</script>
